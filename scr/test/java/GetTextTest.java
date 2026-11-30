@@ -1,8 +1,8 @@
+import io.restassured.RestAssured;
 import io.restassured.path.json.JsonPath;
+import io.restassured.response.Response;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import io.restassured.RestAssured;
-import io.restassured.response.Response;
 
 public class GetTextTest {
     @Test
@@ -39,5 +39,31 @@ public class GetTextTest {
 
         String locationHeader = response.getHeader("Location");
         System.out.println(locationHeader);
+    }
+
+
+    @Test
+    @DisplayName("Ex7: Длинный редирект")
+    public void getResponseCodeLast() {
+        String url = "https://playground.learnqa.ru/api/long_redirect";
+        int statusCode = 0;
+
+        while (statusCode != 200) {
+            Response response = RestAssured
+                    .given()
+                    .redirects()
+                    .follow(false)
+                    .when()
+                    .get(url)
+                    .andReturn();
+
+            String locationHeader = response.getHeader("Location");
+            statusCode = response.getStatusCode();
+
+            System.out.println(statusCode + " " + url);
+            if (locationHeader != null) {
+                url = locationHeader;
+            }
+        }
     }
 }
