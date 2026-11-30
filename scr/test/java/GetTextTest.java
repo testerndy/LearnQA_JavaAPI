@@ -4,6 +4,12 @@ import io.restassured.response.Response;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
 public class GetTextTest {
     @Test
     @DisplayName("Ex4: GET-запрос")
@@ -65,5 +71,43 @@ public class GetTextTest {
                 url = locationHeader;
             }
         }
+    }
+
+    @Test
+    @DisplayName("Ex8: Токены")
+    public void getJobStatus() throws InterruptedException {
+        JsonPath responseForJob = RestAssured
+                .given()
+                .get("https://playground.learnqa.ru/ajax/api/longtime_job")
+                .jsonPath();
+
+        String token = responseForJob.get("token");
+        int seconds = responseForJob.get("seconds");
+        //System.out.println(token + " " + seconds);
+
+        Map<String, String> params = new HashMap<>();
+        params.put("token", token);
+
+        JsonPath responseBeforeSleep = RestAssured
+                .given()
+                .queryParams(params)
+                .get("https://playground.learnqa.ru/ajax/api/longtime_job")
+                .jsonPath();
+
+        String statusBeforeSleep = responseBeforeSleep.get("status");
+        assertEquals("Job is NOT ready", statusBeforeSleep, "Статус не соответствует ожидаемому Job is NOT ready");
+
+        Thread.sleep((seconds + 1) * 1000L);
+
+        JsonPath responseAfterSleep = RestAssured
+                .given()
+                .queryParams(params)
+                .get("https://playground.learnqa.ru/ajax/api/longtime_job")
+                .jsonPath();
+
+        String statusAfterSleep = responseAfterSleep.get("status");
+        String result = responseAfterSleep.get("result");
+        assertEquals("Job is ready", statusAfterSleep, "Статус не соответствует ожидаемому Job is ready");
+        assertNotNull(result, "Поле result отсутствует");
     }
 }
